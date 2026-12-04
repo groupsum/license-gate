@@ -243,6 +243,9 @@ The Swarmauri SDK maintains the downstream `swarmauri-tests-pylicense` distribut
 ### Project Links
 
 <!-- readme-standards:begin project-links -->
+- [Documentation](https://github.com/groupsum/license-gate/blob/master/README.md#usage)
+- [Issues](https://github.com/groupsum/license-gate/issues)
+- [Release Evidence](https://github.com/groupsum/license-gate/blob/master/.ssot/releases/rel__0.1.0/pypi-delivery.json)
 - [Repository](https://github.com/groupsum/license-gate)
 - [pypi: license-gate](https://pypi.org/project/license-gate/)
 <!-- readme-standards:end project-links -->
