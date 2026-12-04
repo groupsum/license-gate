@@ -1,7 +1,7 @@
 # license-gate
 
 <!-- readme-standards:begin branding -->
-<p align="center"><a href="https://github.com/groupsum/readme-standards"><img src="https://raw.githubusercontent.com/groupsum/readme-standards/master/docs/assets/readme-standards.svg" alt="Groupsum README Standards" width="300"></a></p>
+<p align="center"><a href="https://github.com/groupsum/license-gate"><img src="https://github.com/groupsum/license-gate/blob/master/docs/assets/license-gate.png?raw=true" alt="License Gate logo" width="300"></a></p>
 <p align="center"><strong>license-gate</strong></p>
 <p align="center">Check installed Python dependency licenses through pytest</p>
 <p align="center">
@@ -117,11 +117,24 @@ The parameterized command produces pytest cases for installed dependencies. An u
 Source: [examples/usage.sh](https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/examples/usage.sh).
 
 ```bash
-pytest --pylicense-package=license-gate --pylicense-mode=aggregate
+# Run with License Gate installed.
+set -eu
+workdir=$(mktemp -d)
+trap 'rm -f "$workdir/pyproject.toml"; rmdir "$workdir"' EXIT
+cat > "$workdir/pyproject.toml" <<'TOML'
+[dependency-groups]
+test = ["pytest>=8", "license-gate"]
+
+[tool.pytest.ini_options]
+addopts = "--pylicense-package=license-gate --pylicense-mode=aggregate"
+TOML
+pytest -p no:cacheprovider -c "$workdir/pyproject.toml" "$workdir"
 ```
 <!-- readme-standards:end example.usage -->
 
 ### Configuration
+
+Set pytest options in the consuming project as shown above. Replace the audit target with your installed distribution name. See the [pyproject.toml configuration guide](src/license_gate/AGENTS.md) for uv setup and isolated wheel checks.
 
 Use `--pylicense-allow-list`, `--pylicense-disallow-list` and `--pylicense-accept-deps` to configure the audit.
 

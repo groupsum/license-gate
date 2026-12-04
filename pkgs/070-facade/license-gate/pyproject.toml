@@ -23,7 +23,7 @@ Repository = "https://github.com/groupsum/license-gate"
 [tool.readme_standards]
 policy = "package-guide-v1"
 readme = "README.md"
-brand = "groupsum"
+brand = "license-gate"
 brand_catalog = "../../../docs/brands.toml"
 repository = "https://github.com/groupsum/license-gate"
 ref = "master"
