@@ -6,7 +6,7 @@
 <p align="center">Check installed Python dependency licenses through pytest</p>
 <p align="center">
 <a href="https://pypi.org/project/license-gate/"><img alt="pypi: license-gate unpublished" src="https://img.shields.io/static/v1?label=pypi&amp;message=license-gate%20unpublished&amp;labelColor=292421&amp;color=805500"></a>
-<a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Source version: 0.1.0" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.1.0&amp;labelColor=292421&amp;color=994525"></a>
+<a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Source version: 0.1.1" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.1.1&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Python: &gt;=3.10,&lt;3.15" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.10%2C%3C3.15&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Layer: facade" src="https://img.shields.io/static/v1?label=Layer&amp;message=facade&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/README.md#lifecycle-and-migration"><img alt="Lifecycle: experimental" src="https://img.shields.io/static/v1?label=Lifecycle&amp;message=experimental&amp;labelColor=292421&amp;color=67437E"></a>
@@ -245,7 +245,7 @@ The Swarmauri SDK maintains the downstream `swarmauri-tests-pylicense` distribut
 <!-- readme-standards:begin project-links -->
 - [Documentation](https://github.com/groupsum/license-gate/blob/master/README.md#usage)
 - [Issues](https://github.com/groupsum/license-gate/issues)
-- [Release Evidence](https://github.com/groupsum/license-gate/blob/master/.ssot/releases/rel__0.1.0/pypi-delivery.json)
+- [Release Evidence](https://github.com/groupsum/license-gate/tree/master/.ssot/releases)
 - [Repository](https://github.com/groupsum/license-gate)
 - [pypi: license-gate](https://pypi.org/project/license-gate/)
 <!-- readme-standards:end project-links -->

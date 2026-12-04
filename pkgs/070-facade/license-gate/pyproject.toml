@@ -1,6 +1,6 @@
 [project]
 name = "license-gate"
-version = "0.1.0"
+version = "0.1.1"
 description = "Check installed Python dependency licenses through pytest"
 requires-python = ">=3.10,<3.15"
 dependencies = ["pytest>=8", "packaging>=24.2", "tomli>=2; python_version < '3.11'"]
@@ -45,7 +45,7 @@ build-backend = "hatchling.build"
 Repository = "https://github.com/groupsum/license-gate"
 Documentation = "https://github.com/groupsum/license-gate/blob/master/README.md#usage"
 Issues = "https://github.com/groupsum/license-gate/issues"
-"Release Evidence" = "https://github.com/groupsum/license-gate/blob/master/.ssot/releases/rel__0.1.0/pypi-delivery.json"
+"Release Evidence" = "https://github.com/groupsum/license-gate/tree/master/.ssot/releases"
 
 
 [tool.readme_standards]
