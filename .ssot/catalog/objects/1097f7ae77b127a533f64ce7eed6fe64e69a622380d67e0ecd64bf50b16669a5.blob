@@ -1,0 +1,19 @@
+schema_version: "0.8.0"
+kind: "spec"
+id: "spc:1000"
+number: 1000
+slug: "license-gate-governance"
+title: "License gate governance"
+status: "draft"
+origin: "repo-local"
+decision_date: null
+tags: []
+summary: "The package index and installed pytest plugin must agree on the public distribution identity."
+supersedes: []
+superseded_by: []
+status_notes: []
+references: []
+body: |-
+  The package index and installed pytest plugin must agree on the public distribution identity.
+spec_kind: "governance"
+adr_ids: []

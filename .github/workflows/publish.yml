@@ -1,0 +1,39 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      release-id:
+        description: Promoted SSOT release ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pypi-release
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    if: github.ref == 'refs/heads/master'
+    uses: cobycloud/actions/.github/workflows/reusable-uv-workspace-distributions.yml@a33995d657bc211e8ba0be9d2925ea05a2341b8b
+    with:
+      actions-revision: "a33995d657bc211e8ba0be9d2925ea05a2341b8b"
+      python-versions: '["3.12", "3.13", "3.14"]'
+      artifact-python-versions: '["3.10", "3.11", "3.12", "3.13", "3.14"]'
+      ssot-spec: spc:1000
+      license-plugin: license-gate
+      release-id: ${{ inputs.release-id }}
+  publish:
+    needs: qualify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@a33995d657bc211e8ba0be9d2925ea05a2341b8b
+        with:
+          source: ${{ github.sha }}

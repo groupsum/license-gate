@@ -26,3 +26,12 @@ jobs:
       docs-command: uv run --locked readme-standards check --root . --all
       build-command: uv build --package license-gate --no-sources
       artifact-path: dist/
+
+  verify-workspace:
+    uses: cobycloud/actions/.github/workflows/reusable-uv-workspace-distributions.yml@a33995d657bc211e8ba0be9d2925ea05a2341b8b
+    with:
+      actions-revision: "a33995d657bc211e8ba0be9d2925ea05a2341b8b"
+      python-versions: '["3.12", "3.13", "3.14"]'
+      artifact-python-versions: '["3.10", "3.11", "3.12", "3.13", "3.14"]'
+      ssot-spec: spc:1000
+      license-plugin: license-gate
