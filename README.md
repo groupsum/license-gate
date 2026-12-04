@@ -1,7 +1,7 @@
 # license-gate-workspace
 
 <!-- readme-standards:begin branding -->
-<p align="center"><a href="https://github.com/groupsum/readme-standards"><img src="https://raw.githubusercontent.com/groupsum/readme-standards/master/docs/assets/readme-standards.svg" alt="Groupsum README Standards" width="300"></a></p>
+<p align="center"><a href="https://github.com/groupsum/license-gate"><img src="https://github.com/groupsum/license-gate/blob/master/docs/assets/license-gate.png?raw=true" alt="License Gate logo" width="300"></a></p>
 <p align="center"><strong>license-gate-workspace</strong></p>
 <p align="center">License Gate development workspace</p>
 <p align="center">
