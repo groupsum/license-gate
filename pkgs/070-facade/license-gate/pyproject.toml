@@ -8,6 +8,31 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 readme = "README.md"
 authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
+keywords = [
+    "license compliance",
+    "license audit",
+    "dependency licenses",
+    "spdx",
+    "license policy",
+    "pytest plugin",
+    "continuous integration",
+    "python packaging",
+    "software supply chain",
+]
+classifiers = [
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
 
 [project.entry-points.pytest11]
 license_gate = "license_gate"
@@ -18,6 +43,9 @@ build-backend = "hatchling.build"
 
 [project.urls]
 Repository = "https://github.com/groupsum/license-gate"
+Documentation = "https://github.com/groupsum/license-gate/blob/master/README.md#usage"
+Issues = "https://github.com/groupsum/license-gate/issues"
+"Release Evidence" = "https://github.com/groupsum/license-gate/blob/master/.ssot/releases/rel__0.1.0/pypi-delivery.json"
 
 
 [tool.readme_standards]

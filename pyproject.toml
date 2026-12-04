@@ -6,6 +6,27 @@ dependencies = []
 description = "License Gate development workspace"
 readme = "README.md"
 license = "Apache-2.0"
+keywords = [
+    "license compliance",
+    "dependency licenses",
+    "pytest",
+    "python packaging",
+]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Repository = "https://github.com/groupsum/license-gate"
+Documentation = "https://github.com/groupsum/license-gate/blob/master/README.md#usage"
+Issues = "https://github.com/groupsum/license-gate/issues"
 
 [tool.uv]
 package = false
