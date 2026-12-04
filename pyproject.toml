@@ -1,0 +1,73 @@
+[project]
+name = "license-gate-workspace"
+version = "0.1.0"
+requires-python = ">=3.12,<3.15"
+dependencies = []
+description = "License Gate development workspace"
+readme = "README.md"
+license = "Apache-2.0"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["pkgs/*/*"]
+
+[dependency-groups]
+governance = ["index.toml", "readme-standards", "ssot-registry"]
+test = ["pytest>=8"]
+lint = ["ruff", "ty"]
+dev = [{ include-group = "governance" }, { include-group = "test" }, { include-group = "lint" }]
+
+[tool.ruff.lint]
+extend-select = ["ANN"]
+
+[tool.readme_standards]
+policy = "package-guide-v1"
+readme = "README.md"
+brand = "groupsum"
+brand_catalog = "docs/brands.toml"
+repository = "https://github.com/groupsum/license-gate"
+ref = "master"
+package_path = "."
+layer = "developer-tools"
+lifecycle = "experimental"
+license_file = "LICENSE"
+notice_file = "NOTICE"
+
+[tool.readme_standards.distributions.pypi]
+name = "license-gate-workspace"
+published = false
+
+[tool.readme_standards.examples.quick_start]
+source = "examples/quick_start.sh"
+language = "bash"
+expected_exit_code = 0
+test = "tests/governance/test_facade.py"
+
+[tool.readme_standards.examples.usage]
+source = "examples/usage.sh"
+language = "bash"
+expected_exit_code = 0
+test = "tests/governance/test_facade.py"
+
+[tool.readme_standards.statuses.readme]
+label = "CI gate"
+url = "https://github.com/groupsum/license-gate/actions/workflows/ci.yml"
+
+[tool.readme_standards.statuses.tests]
+label = "repository CI"
+url = "https://github.com/groupsum/license-gate/actions/workflows/ci.yml"
+
+[tool.readme_standards.statuses.certification]
+label = "not certified"
+url = "https://github.com/groupsum/license-gate/blob/master/README.md#certification-status"
+
+[tool.readme_standards.statuses.governance]
+label = "repository policy"
+url = "https://github.com/groupsum/license-gate/blob/master/.ssot/registry.json"
+
+[tool.readme_standards.statuses.evidence]
+label = "test suite"
+url = "https://github.com/groupsum/license-gate/actions/workflows/ci.yml"
+

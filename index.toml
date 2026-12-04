@@ -1,0 +1,13 @@
+schema_version = "1.1.0"
+
+[[layers]]
+id = "070-facade"
+order = 70
+
+[[packages]]
+id = "license-gate"
+layer = "070-facade"
+order = 0
+path = "pkgs/070-facade/license-gate"
+ecosystem = "pypi"
+name = "license-gate"

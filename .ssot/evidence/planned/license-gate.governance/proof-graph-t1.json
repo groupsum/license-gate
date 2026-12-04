@@ -1,0 +1,1 @@
+{"claim_ids":["clm:license-gate.governance.t0","clm:license-gate.governance.t1"],"feature_id":"feat:license-gate.governance","schema_version":"ssot.evidence.scaffold.v1","status":"planned","target_tier":"T1","test_ids":["tst:pytest.license-gate.governance.t0.proof-graph","tst:pytest.license-gate.governance.t1.proof-graph"]}

@@ -1,0 +1,71 @@
+[project]
+name = "license-gate"
+version = "0.1.0"
+description = "Check installed Python dependency licenses through pytest"
+requires-python = ">=3.10,<3.15"
+dependencies = ["pytest>=8", "packaging>=24.2", "tomli>=2; python_version < '3.11'"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+readme = "README.md"
+authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
+
+[project.entry-points.pytest11]
+license_gate = "license_gate"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project.urls]
+Repository = "https://github.com/groupsum/license-gate"
+
+
+[tool.readme_standards]
+policy = "package-guide-v1"
+readme = "README.md"
+brand = "groupsum"
+brand_catalog = "../../../docs/brands.toml"
+repository = "https://github.com/groupsum/license-gate"
+ref = "master"
+package_path = "pkgs/070-facade/license-gate"
+layer = "facade"
+lifecycle = "experimental"
+license_file = "LICENSE"
+notice_file = "NOTICE"
+
+[tool.readme_standards.distributions.pypi]
+name = "license-gate"
+published = false
+
+[tool.readme_standards.examples.quick_start]
+source = "examples/quick_start.sh"
+language = "bash"
+expected_exit_code = 0
+test = "tests/test_plugin.py"
+
+[tool.readme_standards.examples.usage]
+source = "examples/usage.sh"
+language = "bash"
+expected_exit_code = 0
+test = "tests/test_plugin.py"
+
+[tool.readme_standards.statuses.readme]
+label = "CI gate"
+url = "https://github.com/groupsum/license-gate/actions/workflows/ci.yml"
+
+[tool.readme_standards.statuses.tests]
+label = "repository CI"
+url = "https://github.com/groupsum/license-gate/actions/workflows/ci.yml"
+
+[tool.readme_standards.statuses.certification]
+label = "not certified"
+url = "https://github.com/groupsum/license-gate/blob/master/README.md#certification-status"
+
+[tool.readme_standards.statuses.governance]
+label = "repository policy"
+url = "https://github.com/groupsum/license-gate/blob/master/.ssot/registry.json"
+
+[tool.readme_standards.statuses.evidence]
+label = "test suite"
+url = "https://github.com/groupsum/license-gate/actions/workflows/ci.yml"
+
