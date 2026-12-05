@@ -6,7 +6,7 @@
 <p align="center">Check installed Python dependency licenses through pytest</p>
 <p align="center">
 <a href="https://pypi.org/project/license-gate/"><img alt="pypi: license-gate" src="https://img.shields.io/pypi/v/license-gate?labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Source version: 0.1.1" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.1.1&amp;labelColor=292421&amp;color=994525"></a>
+<a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Source version: 0.1.2" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.1.2&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Python: &gt;=3.10,&lt;3.15" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.10%2C%3C3.15&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Layer: facade" src="https://img.shields.io/static/v1?label=Layer&amp;message=facade&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/README.md#lifecycle-and-migration"><img alt="Lifecycle: experimental" src="https://img.shields.io/static/v1?label=Lifecycle&amp;message=experimental&amp;labelColor=292421&amp;color=67437E"></a>
@@ -143,7 +143,7 @@ Run pytest from your project root so it reads the configuration:
 uv run --group test pytest
 ```
 
-Aggregate mode adds one license audit result to the run. Use `--pylicense-mode=parameterized` for one case per dependency path. See the [configuration guide](src/license_gate/AGENTS.md) for isolated wheel checks.
+Aggregate mode adds one license audit result to the run. Use `--pylicense-mode=parameterized` for one case per dependency path. See the [configuration guide](https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/src/license_gate/AGENTS.md) for isolated wheel checks.
 
 Each policy flag takes a comma-separated list. Use license values as reported by License Gate, and use distribution names for dependency exceptions.
 

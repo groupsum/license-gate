@@ -5,8 +5,7 @@
 <p align="center"><strong>license-gate-workspace</strong></p>
 <p align="center">License Gate development workspace</p>
 <p align="center">
-<a href="https://pypi.org/project/license-gate-workspace/"><img alt="pypi: license-gate-workspace unpublished" src="https://img.shields.io/static/v1?label=pypi&amp;message=license-gate-workspace%20unpublished&amp;labelColor=292421&amp;color=805500"></a>
-<a href="https://github.com/groupsum/license-gate/blob/master/pyproject.toml"><img alt="Source version: 0.1.1" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.1.1&amp;labelColor=292421&amp;color=994525"></a>
+<a href="https://github.com/groupsum/license-gate/blob/master/pyproject.toml"><img alt="Source version: 0.1.2" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.1.2&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pyproject.toml"><img alt="Python: &gt;=3.12,&lt;3.15" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.12%2C%3C3.15&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pyproject.toml"><img alt="Layer: developer-tools" src="https://img.shields.io/static/v1?label=Layer&amp;message=developer-tools&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/README.md#lifecycle-and-migration"><img alt="Lifecycle: experimental" src="https://img.shields.io/static/v1?label=Lifecycle&amp;message=experimental&amp;labelColor=292421&amp;color=67437E"></a>
@@ -14,7 +13,6 @@
 <a href="https://github.com/groupsum/license-gate/blob/master/NOTICE"><img alt="Notice: attribution" src="https://img.shields.io/static/v1?label=Notice&amp;message=attribution&amp;labelColor=292421&amp;color=994525"></a>
 </p>
 <p align="center">
-<a href="https://pypi.org/project/license-gate-workspace/"><img alt="pypi downloads: license-gate-workspace: unpublished" src="https://img.shields.io/static/v1?label=pypi%20downloads&amp;message=license-gate-workspace%3A%20unpublished&amp;labelColor=292421&amp;color=805500"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/README.md"><img alt="README hits: license-gate-workspace" src="https://hits.sh/github.com/groupsum/license-gate/README.md.svg?label=README%20hits&amp;labelColor=292421&amp;color=08704E"></a>
 </p>
 <p align="center">
@@ -257,7 +255,6 @@ The Swarmauri SDK maintains the downstream `swarmauri-tests-pylicense` distribut
 - [Documentation](https://github.com/groupsum/license-gate/blob/master/README.md#usage)
 - [Issues](https://github.com/groupsum/license-gate/issues)
 - [Repository](https://github.com/groupsum/license-gate)
-- [pypi: license-gate-workspace](https://pypi.org/project/license-gate-workspace/)
 <!-- readme-standards:end project-links -->
 
 ---
