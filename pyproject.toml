@@ -35,7 +35,7 @@ package = false
 members = ["pkgs/*/*"]
 
 [dependency-groups]
-governance = ["index.toml", "readme-standards==0.2.0", "ssot-registry"]
+governance = ["index.toml==0.3.5", "readme-standards==0.2.0", "ssot-registry"]
 test = ["pytest>=8"]
 lint = ["ruff", "ty"]
 dev = [{ include-group = "governance" }, { include-group = "test" }, { include-group = "lint" }]
