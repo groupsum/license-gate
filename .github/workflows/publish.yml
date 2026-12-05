@@ -1,5 +1,4 @@
-name: Publish to PyPI
-
+name: Scoped PyPI release
 on:
   pull_request:
     branches: [master]
@@ -8,27 +7,27 @@ on:
       - tools/rehearse_ssot_publication.py
   workflow_dispatch:
     inputs:
-      release-id:
-        description: Promoted SSOT release ID, required for publication
-        type: string
       verify-only:
-        description: Qualify the release candidate without publishing to PyPI
         type: boolean
         default: false
       rehearse:
-        description: Exercise SSOT approval with two fixture packages and a loopback registry
         type: boolean
         default: false
-
+      mode:
+        type: choice
+        options: [rehearse, verify, publish]
+        default: rehearse
+        description: Rehearse on loopback, verify a promoted release, or publish to PyPI
+      release-id:
+        description: Promoted SSOT release ID for verify or publish
+        type: string
 permissions:
   contents: read
-
 concurrency:
-  group: ${{ (github.event_name == 'pull_request' || inputs.rehearse) && format('pypi-rehearsal-{0}', github.ref) || 'pypi-release' }}
+  group: scoped-pypi-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
-  rehearse:
+  fixture:
     name: Rehearse SSOT publication on loopback
     if: github.event_name == 'pull_request' || inputs.rehearse
     runs-on: ubuntu-latest
@@ -51,50 +50,39 @@ jobs:
           uv run --no-project --python 3.12 --with readme-standards==0.2.0 --with packaging==26.4
           python tools/rehearse_ssot_publication.py .cobycloud-actions
 
-  readme:
-    name: Release README policies
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && !inputs.rehearse
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Require a promoted release ID for publication
-        if: ${{ !inputs.verify-only }}
-        env:
-          RELEASE_ID: ${{ inputs.release-id }}
-        run: |
-          if [[ -z "$RELEASE_ID" ]]; then
-            echo "::error::Provide a release-id or select verify-only."
-            exit 1
-          fi
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
-        with:
-          version: "0.13.6"
-      - name: Check workspace and member README policies
-        uses: cobycloud/actions/actions/uv-workspace-readmes@ea475946645befefec84903f721578615e1bd6d9
-
+  ci:
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/ci.yml
   qualify:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && !inputs.rehearse
-    needs: readme
-    uses: cobycloud/actions/.github/workflows/reusable-uv-workspace-distributions.yml@ea475946645befefec84903f721578615e1bd6d9
+    if: github.event_name == 'workflow_dispatch' && (!inputs.verify-only || inputs.release-id != '')
+    uses: cobycloud/actions/.github/workflows/reusable-uv-scoped-release.yml@2427e69ccc7b88d88704ec09e8d980897a02d8ee
     with:
-      actions-revision: "ea475946645befefec84903f721578615e1bd6d9"
-      python-versions: '["3.12", "3.13", "3.14"]'
-      artifact-python-versions: '["3.10", "3.11", "3.12", "3.13", "3.14"]'
-      ssot-spec: spc:1000
-      license-plugin: license-gate
+      actions-revision: 2427e69ccc7b88d88704ec09e8d980897a02d8ee
       release-id: ${{ inputs.release-id }}
-  publish:
-    needs: qualify
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && !inputs.rehearse && !inputs.verify-only && inputs.release-id != ''
+      rehearsal: ${{ inputs.mode == 'rehearse' && !inputs.verify-only }}
+  rehearse:
+    if: inputs.mode == 'rehearse' && !inputs.verify-only
+    needs: [ci, qualify]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    steps:
+      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@2427e69ccc7b88d88704ec09e8d980897a02d8ee
+        with:
+          source: ${{ github.sha }}
+          bundle: scoped-release
+          scoped-approval: ${{ needs.qualify.outputs.approval-sha }}
+          registry: loopback
+  publish:
+    if: github.ref == 'refs/heads/master' && inputs.mode == 'publish' && !inputs.verify-only && !inputs.rehearse && inputs.release-id != ''
+    needs: [ci, qualify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: pypi
     permissions:
       id-token: write
     steps:
-      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@ea475946645befefec84903f721578615e1bd6d9
+      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@2427e69ccc7b88d88704ec09e8d980897a02d8ee
         with:
           source: ${{ github.sha }}
+          bundle: scoped-release
+          scoped-approval: ${{ needs.qualify.outputs.approval-sha }}
