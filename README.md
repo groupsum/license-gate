@@ -126,6 +126,9 @@ test = ["pytest>=8", "license-gate"]
 addopts = [
     "--pylicense-package=license-gate",
     "--pylicense-mode=aggregate",
+    "--pylicense-allow-list=MIT,BSD-2-Clause,BSD License",
+    "--pylicense-disallow-list=GPL-3.0-only",
+    "--pylicense-accept-deps=packaging",
 ]
 ```
 <!-- readme-standards:end example.usage -->
@@ -140,7 +143,11 @@ uv run --group test pytest
 
 Aggregate mode adds one license audit result to the run. Use `--pylicense-mode=parameterized` for one case per dependency path. See the [configuration guide](pkgs/070-facade/license-gate/src/license_gate/AGENTS.md) for isolated wheel checks.
 
-Use `--pylicense-allow-list`, `--pylicense-disallow-list` and `--pylicense-accept-deps` to configure the audit.
+Each policy flag takes a comma-separated list. Use license values as reported by License Gate, and use distribution names for dependency exceptions.
+
+- `--pylicense-allow-list` requires each audited dependency's license to match a listed value.
+- `--pylicense-disallow-list` rejects listed licenses even if they also appear in the allow list.
+- `--pylicense-accept-deps` exempts the named distributions from both checks. The example exempts `packaging` to show how an exception works. Use exceptions your project has reviewed.
 
 ### Error Handling
 

@@ -16,6 +16,9 @@ test = ["pytest>=8", "license-gate"]
 addopts = [
     "--pylicense-package=license-gate",
     "--pylicense-mode=aggregate",
+    "--pylicense-allow-list=MIT,BSD-2-Clause,BSD License",
+    "--pylicense-disallow-list=GPL-3.0-only",
+    "--pylicense-accept-deps=packaging",
 ]
 ```
 
@@ -23,4 +26,4 @@ The example audits License Gate itself. Replace the value of `--pylicense-packag
 
 Run `uv run --group test pytest` from the project root. For an isolated wheel audit, install the target wheel and its runtime dependencies in the test environment first. Confirm the target is installed with `python -c "from importlib.metadata import version; print(version('license-gate'))"`, substituting its distribution name.
 
-Aggregate mode emits one license case. Set `--pylicense-mode=parameterized` for individual dependency cases. Keep dependency exceptions narrowly scoped and document each reason. Run `pytest --help` for the supported policy options.
+Aggregate mode emits one license case. Set `--pylicense-mode=parameterized` for individual dependency cases. The policy flags take comma-separated values. A disallowed license fails the audit even if it appears in the allow list. Each distribution in `--pylicense-accept-deps` bypasses the license checks. The example uses `packaging` to illustrate that exception. Keep exceptions narrowly scoped and document each reason. Run `pytest --help` for the supported policy options.
