@@ -61,6 +61,14 @@ Use a supported Python interpreter and install the distribution under review in 
 
 ### Installation
 
+Install [License Gate from PyPI](https://pypi.org/project/license-gate/). In a uv project, add it to your test dependency group:
+
+```bash
+uv add --group test "pytest>=8" license-gate
+```
+
+For other installers, see the [package installation guide](pkgs/070-facade/license-gate/README.md#installation). The commands below apply to the repository checkout.
+
 #### Install with uv
 
 <!-- readme-standards:begin installation.uv -->
@@ -105,28 +113,32 @@ The parameterized command produces pytest cases for installed dependencies. An u
 
 ### Common Workflows
 
-<!-- readme-standards:begin example.usage -->
-Source: [examples/usage.sh](https://github.com/groupsum/license-gate/blob/master/examples/usage.sh).
+Merge this example into your project's `pyproject.toml`. Keep your existing test dependencies and pytest options, and use your installed distribution's name as the audit target. This example audits License Gate itself.
 
-```bash
-# Run with License Gate installed.
-set -eu
-workdir=$(mktemp -d)
-trap 'rm -f "$workdir/pyproject.toml"; rmdir "$workdir"' EXIT
-cat > "$workdir/pyproject.toml" <<'TOML'
+<!-- readme-standards:begin example.usage -->
+Source: [examples/usage.toml](https://github.com/groupsum/license-gate/blob/master/examples/usage.toml).
+
+```toml
 [dependency-groups]
 test = ["pytest>=8", "license-gate"]
 
 [tool.pytest.ini_options]
-addopts = "--pylicense-package=license-gate --pylicense-mode=aggregate"
-TOML
-pytest -p no:cacheprovider -c "$workdir/pyproject.toml" "$workdir"
+addopts = [
+    "--pylicense-package=license-gate",
+    "--pylicense-mode=aggregate",
+]
 ```
 <!-- readme-standards:end example.usage -->
 
 ### Configuration
 
-Set pytest options in the consuming project as shown above. Replace the audit target with your installed distribution name. See the [pyproject.toml configuration guide](pkgs/070-facade/license-gate/src/license_gate/AGENTS.md) for uv setup and isolated wheel checks.
+Run pytest from your project root so it reads the configuration:
+
+```bash
+uv run --group test pytest
+```
+
+Aggregate mode adds one license audit result to the run. Use `--pylicense-mode=parameterized` for one case per dependency path. See the [configuration guide](pkgs/070-facade/license-gate/src/license_gate/AGENTS.md) for isolated wheel checks.
 
 Use `--pylicense-allow-list`, `--pylicense-disallow-list` and `--pylicense-accept-deps` to configure the audit.
 

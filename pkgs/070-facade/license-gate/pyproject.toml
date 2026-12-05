@@ -63,7 +63,7 @@ notice_file = "NOTICE"
 
 [tool.readme_standards.distributions.pypi]
 name = "license-gate"
-published = false
+published = true
 
 [tool.readme_standards.examples.quick_start]
 source = "examples/quick_start.sh"
@@ -72,8 +72,8 @@ expected_exit_code = 0
 test = "tests/test_plugin.py"
 
 [tool.readme_standards.examples.usage]
-source = "examples/usage.sh"
-language = "bash"
+source = "examples/usage.toml"
+language = "toml"
 expected_exit_code = 0
 test = "tests/test_plugin.py"
 

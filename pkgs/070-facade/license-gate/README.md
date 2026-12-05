@@ -5,7 +5,7 @@
 <p align="center"><strong>license-gate</strong></p>
 <p align="center">Check installed Python dependency licenses through pytest</p>
 <p align="center">
-<a href="https://pypi.org/project/license-gate/"><img alt="pypi: license-gate unpublished" src="https://img.shields.io/static/v1?label=pypi&amp;message=license-gate%20unpublished&amp;labelColor=292421&amp;color=805500"></a>
+<a href="https://pypi.org/project/license-gate/"><img alt="pypi: license-gate" src="https://img.shields.io/pypi/v/license-gate?labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Source version: 0.1.1" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.1.1&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Python: &gt;=3.10,&lt;3.15" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.10%2C%3C3.15&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/pyproject.toml"><img alt="Layer: facade" src="https://img.shields.io/static/v1?label=Layer&amp;message=facade&amp;labelColor=292421&amp;color=994525"></a>
@@ -14,7 +14,7 @@
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/NOTICE"><img alt="Notice: attribution" src="https://img.shields.io/static/v1?label=Notice&amp;message=attribution&amp;labelColor=292421&amp;color=994525"></a>
 </p>
 <p align="center">
-<a href="https://pypi.org/project/license-gate/"><img alt="pypi downloads: license-gate: unpublished" src="https://img.shields.io/static/v1?label=pypi%20downloads&amp;message=license-gate%3A%20unpublished&amp;labelColor=292421&amp;color=805500"></a>
+<a href="https://pypi.org/project/license-gate/"><img alt="Monthly PyPI downloads: license-gate" src="https://img.shields.io/pypi/dm/license-gate?labelColor=292421&amp;color=08704E"></a>
 <a href="https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/README.md"><img alt="README hits: license-gate" src="https://hits.sh/github.com/groupsum/license-gate/pkgs/070-facade/license-gate/README.md.svg?label=README%20hits&amp;labelColor=292421&amp;color=08704E"></a>
 </p>
 <p align="center">
@@ -61,33 +61,35 @@ Use a supported Python interpreter and install the distribution under review in 
 
 ### Installation
 
+Install [License Gate from PyPI](https://pypi.org/project/license-gate/). In a uv project, add it to your test dependency group:
+
+```bash
+uv add --group test "pytest>=8" license-gate
+```
+
+For a direct install, use the commands below.
+
 #### Install with uv
 
 <!-- readme-standards:begin installation.uv -->
-`license-gate` is not declared published. From the source checkout:
-
 ```bash
-uv pip install .
+uv add license-gate
 ```
 <!-- readme-standards:end installation.uv -->
 
 #### Install with pip
 
 <!-- readme-standards:begin installation.pip -->
-`license-gate` is not declared published. From the source checkout:
-
 ```bash
-python -m pip install .
+python -m pip install license-gate
 ```
 <!-- readme-standards:end installation.pip -->
 
 #### Install with Poetry
 
 <!-- readme-standards:begin installation.poetry -->
-`license-gate` is not declared published. From a separate Poetry project, replace the path with your checkout:
-
 ```bash
-poetry add /path/to/license-gate
+poetry add license-gate
 ```
 <!-- readme-standards:end installation.poetry -->
 
@@ -113,28 +115,32 @@ The parameterized command produces pytest cases for installed dependencies. An u
 
 ### Common Workflows
 
-<!-- readme-standards:begin example.usage -->
-Source: [examples/usage.sh](https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/examples/usage.sh).
+Merge this example into your project's `pyproject.toml`. Keep your existing test dependencies and pytest options, and use your installed distribution's name as the audit target. This example audits License Gate itself.
 
-```bash
-# Run with License Gate installed.
-set -eu
-workdir=$(mktemp -d)
-trap 'rm -f "$workdir/pyproject.toml"; rmdir "$workdir"' EXIT
-cat > "$workdir/pyproject.toml" <<'TOML'
+<!-- readme-standards:begin example.usage -->
+Source: [examples/usage.toml](https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/examples/usage.toml).
+
+```toml
 [dependency-groups]
 test = ["pytest>=8", "license-gate"]
 
 [tool.pytest.ini_options]
-addopts = "--pylicense-package=license-gate --pylicense-mode=aggregate"
-TOML
-pytest -p no:cacheprovider -c "$workdir/pyproject.toml" "$workdir"
+addopts = [
+    "--pylicense-package=license-gate",
+    "--pylicense-mode=aggregate",
+]
 ```
 <!-- readme-standards:end example.usage -->
 
 ### Configuration
 
-Set pytest options in the consuming project as shown above. Replace the audit target with your installed distribution name. See the [pyproject.toml configuration guide](src/license_gate/AGENTS.md) for uv setup and isolated wheel checks.
+Run pytest from your project root so it reads the configuration:
+
+```bash
+uv run --group test pytest
+```
+
+Aggregate mode adds one license audit result to the run. Use `--pylicense-mode=parameterized` for one case per dependency path. See the [configuration guide](src/license_gate/AGENTS.md) for isolated wheel checks.
 
 Use `--pylicense-allow-list`, `--pylicense-disallow-list` and `--pylicense-accept-deps` to configure the audit.
 
