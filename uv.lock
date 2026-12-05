@@ -168,7 +168,7 @@ wheels = [
 
 [[package]]
 name = "license-gate"
-version = "0.1.2"
+version = "0.1.3"
 source = { editable = "pkgs/070-facade/license-gate" }
 dependencies = [
     { name = "packaging" },
@@ -184,7 +184,7 @@ requires-dist = [
 
 [[package]]
 name = "license-gate-workspace"
-version = "0.1.2"
+version = "0.1.3"
 source = { virtual = "." }
 
 [package.dev-dependencies]
