@@ -1,0 +1,8 @@
+[dependency-groups]
+test = ["pytest>=8", "license-gate"]
+
+[tool.pytest.ini_options]
+addopts = [
+    "--pylicense-package=license-gate",
+    "--pylicense-mode=aggregate",
+]

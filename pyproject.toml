@@ -67,8 +67,8 @@ expected_exit_code = 0
 test = "tests/governance/test_facade.py"
 
 [tool.readme_standards.examples.usage]
-source = "examples/usage.sh"
-language = "bash"
+source = "examples/usage.toml"
+language = "toml"
 expected_exit_code = 0
 test = "tests/governance/test_facade.py"
 

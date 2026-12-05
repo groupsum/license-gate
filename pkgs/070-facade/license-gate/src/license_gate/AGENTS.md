@@ -1,17 +1,26 @@
 # Configure License Gate in pyproject.toml
 
-Install the target distribution and License Gate in the same environment. Merge these entries into the consuming project's existing test group and pytest options.
+Install the target distribution and License Gate in the same environment. In a uv project, add License Gate and pytest from PyPI:
+
+```bash
+uv add --group test "pytest>=8" license-gate
+```
+
+Merge these entries into the consuming project's existing test group and pytest options.
 
 ```toml
 [dependency-groups]
 test = ["pytest>=8", "license-gate"]
 
 [tool.pytest.ini_options]
-addopts = "--pylicense-package=license-gate --pylicense-mode=aggregate"
+addopts = [
+    "--pylicense-package=license-gate",
+    "--pylicense-mode=aggregate",
+]
 ```
 
 The example audits License Gate itself. Replace the value of `--pylicense-package` with the installed distribution name you want to audit. In a virtual workspace select an installed member explicitly.
 
-Run `uv sync --group test` and `uv run --group test pytest`. For an isolated wheel audit, install the target wheel and its runtime dependencies in the test environment first. Confirm the target is installed with `python -c "from importlib.metadata import version; print(version('license-gate'))"`, substituting its distribution name.
+Run `uv run --group test pytest` from the project root. For an isolated wheel audit, install the target wheel and its runtime dependencies in the test environment first. Confirm the target is installed with `python -c "from importlib.metadata import version; print(version('license-gate'))"`, substituting its distribution name.
 
 Aggregate mode emits one license case. Set `--pylicense-mode=parameterized` for individual dependency cases. Keep dependency exceptions narrowly scoped and document each reason. Run `pytest --help` for the supported policy options.
