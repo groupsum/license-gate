@@ -5,14 +5,15 @@ on:
   push:
     branches: [master]
   merge_group:
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify-workspace:
-    uses: cobycloud/actions/.github/workflows/reusable-uv-workspace-distributions.yml@88dc4df0ba32ef1b39932b590f45072d392af95f
+    uses: cobycloud/actions/.github/workflows/reusable-uv-workspace-distributions.yml@fe2e5e5421fc4bc159ba84d03e94446ff673d73f
     with:
-      actions-revision: "88dc4df0ba32ef1b39932b590f45072d392af95f"
+      actions-revision: "fe2e5e5421fc4bc159ba84d03e94446ff673d73f"
       python-versions: '["3.12", "3.13", "3.14"]'
       artifact-python-versions: '["3.10", "3.11", "3.12", "3.13", "3.14"]'
       ssot-spec: spc:1000

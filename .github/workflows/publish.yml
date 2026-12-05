@@ -1,68 +1,53 @@
-name: Publish to PyPI
-
+name: Scoped PyPI release
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        type: choice
+        options: [rehearse, verify, publish]
+        default: rehearse
+        description: Rehearse on loopback, verify a promoted release, or publish to PyPI
       release-id:
-        description: Promoted SSOT release ID, required for publication
+        description: Promoted SSOT release ID for verify or publish
         type: string
-      verify-only:
-        description: Qualify the release candidate without publishing to PyPI
-        type: boolean
-        default: false
-
 permissions:
   contents: read
-
 concurrency:
-  group: pypi-release
+  group: scoped-pypi-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
-  readme:
-    name: Release README policies
-    if: github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Require a promoted release ID for publication
-        if: ${{ !inputs.verify-only }}
-        env:
-          RELEASE_ID: ${{ inputs.release-id }}
-        run: |
-          if [[ -z "$RELEASE_ID" ]]; then
-            echo "::error::Provide a release-id or select verify-only."
-            exit 1
-          fi
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
-        with:
-          version: "0.13.6"
-      - name: Check workspace and member README policies
-        uses: cobycloud/actions/actions/uv-workspace-readmes@88dc4df0ba32ef1b39932b590f45072d392af95f
-
+  ci:
+    uses: ./.github/workflows/ci.yml
   qualify:
-    if: github.ref == 'refs/heads/master'
-    needs: readme
-    uses: cobycloud/actions/.github/workflows/reusable-uv-workspace-distributions.yml@a33995d657bc211e8ba0be9d2925ea05a2341b8b
+    needs: ci
+    uses: cobycloud/actions/.github/workflows/reusable-uv-scoped-release.yml@fe2e5e5421fc4bc159ba84d03e94446ff673d73f
     with:
-      actions-revision: "a33995d657bc211e8ba0be9d2925ea05a2341b8b"
-      python-versions: '["3.12", "3.13", "3.14"]'
-      artifact-python-versions: '["3.10", "3.11", "3.12", "3.13", "3.14"]'
-      ssot-spec: spc:1000
-      license-plugin: license-gate
+      actions-revision: fe2e5e5421fc4bc159ba84d03e94446ff673d73f
       release-id: ${{ inputs.release-id }}
-  publish:
+      rehearsal: ${{ inputs.mode == 'rehearse' }}
+  rehearse:
+    if: inputs.mode == 'rehearse'
     needs: qualify
-    if: github.ref == 'refs/heads/master' && !inputs.verify-only && inputs.release-id != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    steps:
+      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@fe2e5e5421fc4bc159ba84d03e94446ff673d73f
+        with:
+          source: ${{ github.sha }}
+          bundle: scoped-release
+          scoped-approval: ${{ needs.qualify.outputs.approval-sha }}
+          registry: loopback
+  publish:
+    if: github.ref == 'refs/heads/master' && inputs.mode == 'publish' && inputs.release-id != ''
+    needs: qualify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: pypi
     permissions:
       id-token: write
     steps:
-      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@a33995d657bc211e8ba0be9d2925ea05a2341b8b
+      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@fe2e5e5421fc4bc159ba84d03e94446ff673d73f
         with:
           source: ${{ github.sha }}
+          bundle: scoped-release
+          scoped-approval: ${{ needs.qualify.outputs.approval-sha }}
