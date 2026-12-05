@@ -5,4 +5,7 @@ test = ["pytest>=8", "license-gate"]
 addopts = [
     "--pylicense-package=license-gate",
     "--pylicense-mode=aggregate",
+    "--pylicense-allow-list=MIT,BSD-2-Clause,BSD License",
+    "--pylicense-disallow-list=GPL-3.0-only",
+    "--pylicense-accept-deps=packaging",
 ]
