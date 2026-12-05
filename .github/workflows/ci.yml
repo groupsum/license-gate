@@ -10,9 +10,9 @@ permissions:
   contents: read
 jobs:
   verify-workspace:
-    uses: cobycloud/actions/.github/workflows/reusable-uv-workspace-distributions.yml@a33995d657bc211e8ba0be9d2925ea05a2341b8b
+    uses: cobycloud/actions/.github/workflows/reusable-uv-workspace-distributions.yml@88dc4df0ba32ef1b39932b590f45072d392af95f
     with:
-      actions-revision: "a33995d657bc211e8ba0be9d2925ea05a2341b8b"
+      actions-revision: "88dc4df0ba32ef1b39932b590f45072d392af95f"
       python-versions: '["3.12", "3.13", "3.14"]'
       artifact-python-versions: '["3.10", "3.11", "3.12", "3.13", "3.14"]'
       ssot-spec: spc:1000
