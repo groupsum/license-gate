@@ -35,7 +35,7 @@ package = false
 members = ["pkgs/*/*"]
 
 [dependency-groups]
-governance = ["index.toml", "readme-standards==0.1.8", "ssot-registry"]
+governance = ["index.toml", "readme-standards==0.2.0", "ssot-registry"]
 test = ["pytest>=8"]
 lint = ["ruff", "ty"]
 dev = [{ include-group = "governance" }, { include-group = "test" }, { include-group = "lint" }]
@@ -44,41 +44,21 @@ dev = [{ include-group = "governance" }, { include-group = "test" }, { include-g
 extend-select = ["ANN"]
 
 [tool.readme_standards]
-policy = "package-guide-v1"
+policy = "workspace-guide-v1"
+title = "License Gate"
+ci_workflow = "ci.yml"
 readme = "README.md"
 brand = "license-gate"
 brand_catalog = "docs/brands.toml"
 repository = "https://github.com/groupsum/license-gate"
 ref = "master"
 package_path = "."
-layer = "developer-tools"
-lifecycle = "experimental"
 license_file = "LICENSE"
 notice_file = "NOTICE"
-
-[tool.readme_standards.examples.quick_start]
-source = "examples/quick_start.sh"
-language = "bash"
-expected_exit_code = 0
-test = "tests/governance/test_facade.py"
-
-[tool.readme_standards.examples.usage]
-source = "examples/usage.toml"
-language = "toml"
-expected_exit_code = 0
-test = "tests/governance/test_facade.py"
 
 [tool.readme_standards.statuses.readme]
 label = "CI gate"
 url = "https://github.com/groupsum/license-gate/actions/workflows/ci.yml"
-
-[tool.readme_standards.statuses.tests]
-label = "repository CI"
-url = "https://github.com/groupsum/license-gate/actions/workflows/ci.yml"
-
-[tool.readme_standards.statuses.certification]
-label = "not certified"
-url = "https://github.com/groupsum/license-gate/blob/master/README.md#certification-status"
 
 [tool.readme_standards.statuses.governance]
 label = "repository policy"
