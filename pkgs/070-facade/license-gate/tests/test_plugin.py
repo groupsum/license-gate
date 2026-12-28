@@ -46,6 +46,20 @@ def test_invalid_or_unapproved_expression_is_rejected(license: str) -> None:
     assert not _standard_license(license)
 
 
+def test_help_lists_license_options_without_a_target(pytester: pytest.Pytester) -> None:
+    result = pytester.runpytest("-p", "license_gate", "--help")
+
+    assert result.ret == pytest.ExitCode.OK
+    result.stdout.fnmatch_lines(["*--pylicense-mode*", "*--pylicense-package*"])
+
+
+def test_audit_without_a_target_still_requires_a_package(pytester: pytest.Pytester) -> None:
+    result = pytester.runpytest("-p", "license_gate")
+
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines(["*Could not determine package name; use --pylicense-package.*"])
+
+
 def test_parameterized_mode(pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         "license_gate._collect_dependency_paths",
