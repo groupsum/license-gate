@@ -172,6 +172,11 @@ def test_allow_disallow_lists(pytester: pytest.Pytester, monkeypatch: pytest.Mon
             "uses forbidden license MIT; it is listed in --pylicense-disallow-list",
         ),
         (
+            "GPL-3.0-only",
+            "--pylicense-disallow-list=GPL-3.0-only",
+            "uses forbidden license GPL-3.0-only; it is listed in --pylicense-disallow-list",
+        ),
+        (
             "Custom",
             None,
             (

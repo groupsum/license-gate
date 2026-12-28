@@ -109,17 +109,17 @@ def _license_failure(
             "distribution metadata and license files before deciding whether it "
             f"meets your policy. See {_LICENSE_POLICY_DOC}."
         )
-    if not _standard_license(license):
-        return (
-            f"{target} reports unrecognized license metadata {license!r}; verify "
-            "the distribution metadata and license files before deciding whether "
-            f"it meets your policy. See {_LICENSE_POLICY_DOC}."
-        )
     if disallow and license in disallow:
         return (
             f"{target} uses forbidden license {license}; it is listed in "
             "--pylicense-disallow-list. See "
             f"{_LICENSE_POLICY_DOC}."
+        )
+    if not _standard_license(license):
+        return (
+            f"{target} reports unrecognized license metadata {license!r}; verify "
+            "the distribution metadata and license files before deciding whether "
+            f"it meets your policy. See {_LICENSE_POLICY_DOC}."
         )
     if allow and license not in allow:
         return (
