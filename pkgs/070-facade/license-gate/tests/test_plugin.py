@@ -46,6 +46,20 @@ def test_invalid_or_unapproved_expression_is_rejected(license: str) -> None:
     assert not _standard_license(license)
 
 
+def test_help_lists_license_options_without_a_target(pytester: pytest.Pytester) -> None:
+    result = pytester.runpytest("-p", "license_gate", "--help")
+
+    assert result.ret == pytest.ExitCode.OK
+    result.stdout.fnmatch_lines(["*--pylicense-mode*", "*--pylicense-package*"])
+
+
+def test_audit_without_a_target_still_requires_a_package(pytester: pytest.Pytester) -> None:
+    result = pytester.runpytest("-p", "license_gate")
+
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines(["*Could not determine package name; use --pylicense-package.*"])
+
+
 def test_parameterized_mode(pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         "license_gate._collect_dependency_paths",
@@ -199,3 +213,26 @@ def test_generic_policy_rejects_unlisted_dependency_aggregate(pytester: pytest.P
         "--pylicense-mode=aggregate",
     )
     result.assert_outcomes(failed=1)
+
+
+@pytest.mark.parametrize("mode", ["parameterized", "aggregate"])
+def test_missing_target_distribution_is_usage_error(
+    pytester: pytest.Pytester, mode: str
+) -> None:
+    result = pytester.runpytest(
+        "-p",
+        "license_gate",
+        "--pylicense-package=missing-zzz-123",
+        f"--pylicense-mode={mode}",
+    )
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines(["*missing-zzz-123*not installed*"])
+
+
+def test_installed_target_without_dependencies_is_valid(
+    pytester: pytest.Pytester,
+) -> None:
+    result = pytester.runpytest(
+        "-p", "license_gate", "--pylicense-package=packaging"
+    )
+    assert result.ret != pytest.ExitCode.USAGE_ERROR
