@@ -124,6 +124,11 @@ def _collect_dependency_paths(pkg: str) -> list[DependencyPath]:
         try:
             dist = distribution(name)
         except PackageNotFoundError:
+            if len(path) == 1:
+                raise pytest.UsageError(
+                    f"Distribution {name!r} is not installed; check "
+                    "--pylicense-package."
+                ) from None
             continue
         lic = _license_from_dist(dist)
         ver = dist.version

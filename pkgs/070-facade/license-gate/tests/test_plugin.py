@@ -199,3 +199,26 @@ def test_generic_policy_rejects_unlisted_dependency_aggregate(pytester: pytest.P
         "--pylicense-mode=aggregate",
     )
     result.assert_outcomes(failed=1)
+
+
+@pytest.mark.parametrize("mode", ["parameterized", "aggregate"])
+def test_missing_target_distribution_is_usage_error(
+    pytester: pytest.Pytester, mode: str
+) -> None:
+    result = pytester.runpytest(
+        "-p",
+        "license_gate",
+        "--pylicense-package=missing-zzz-123",
+        f"--pylicense-mode={mode}",
+    )
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines(["*missing-zzz-123*not installed*"])
+
+
+def test_installed_target_without_dependencies_is_valid(
+    pytester: pytest.Pytester,
+) -> None:
+    result = pytester.runpytest(
+        "-p", "license_gate", "--pylicense-package=packaging"
+    )
+    assert result.ret != pytest.ExitCode.USAGE_ERROR
