@@ -151,6 +151,38 @@ Each policy flag takes a comma-separated list. Use license values as reported by
 - `--pylicense-disallow-list` rejects listed licenses even if they also appear in the allow list.
 - `--pylicense-accept-deps` exempts the named distributions from both checks. The example exempts `packaging` to show how an exception works. Use exceptions your project has reviewed.
 
+#### Environment variables
+
+Each policy option can also be set with an environment variable:
+
+| Environment variable | Command-line option | Value |
+| --- | --- | --- |
+| `PYLICENSE_ALLOW_LIST` | `--pylicense-allow-list` | Allowed license names |
+| `PYLICENSE_DISALLOW_LIST` | `--pylicense-disallow-list` | Forbidden license names |
+| `PYLICENSE_ACCEPT_DEPS` | `--pylicense-accept-deps` | Distribution names to accept regardless of license |
+
+A nonempty command-line option, including one set in `addopts`, takes precedence over its environment variable. The two values are not merged. If the option is missing or empty, the environment value is used. If both are missing or empty, that policy list is empty.
+
+Values are comma-separated. Whitespace around each entry is ignored, and empty entries are ignored, so `MIT, BSD-2-Clause` and `MIT,BSD-2-Clause` mean the same list.
+
+In a POSIX shell:
+
+```bash
+export PYLICENSE_ALLOW_LIST="MIT, BSD-2-Clause"
+export PYLICENSE_DISALLOW_LIST="GPL-3.0-only"
+export PYLICENSE_ACCEPT_DEPS="packaging"
+pytest --pylicense-package=license-gate
+```
+
+In PowerShell:
+
+```powershell
+$env:PYLICENSE_ALLOW_LIST = "MIT, BSD-2-Clause"
+$env:PYLICENSE_DISALLOW_LIST = "GPL-3.0-only"
+$env:PYLICENSE_ACCEPT_DEPS = "packaging"
+pytest --pylicense-package=license-gate
+```
+
 ### Error Handling
 
 The failure message distinguishes a license forbidden by `--pylicense-disallow-list` from a license missing from `--pylicense-allow-list`. It also links here when metadata is unknown or unrecognized. Those cases require review; the plugin does not infer a license or change the policy for you.
