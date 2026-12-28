@@ -1,13 +1,16 @@
 from email.message import Message
 from importlib.metadata import Distribution, PackageNotFoundError
+from types import SimpleNamespace
 from typing import cast
 
 import pytest
 from license_gate import (
     DependencyPath,
+    _collect_dependency_paths,
     _collect_licenses,
     _license_from_dist,
 )
+from packaging.utils import canonicalize_name
 
 pytest_plugins = ["pytester"]
 
@@ -88,6 +91,62 @@ def test_aggregate_mode(pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPat
         "--pylicense-mode=aggregate",
     )
     result.assert_outcomes(passed=1)
+
+
+@pytest.mark.parametrize(
+    ("requirements", "expected_paths"),
+    [
+        pytest.param(
+            {"example-root": ["child"], "child": ["example-root"]},
+            [("Example_Root", "child")],
+            id="cycle",
+        ),
+        pytest.param(
+            {"example-root": ["example-root"]},
+            [],
+            id="self-reference",
+        ),
+        pytest.param(
+            {
+                "example-root": ["left", "right"],
+                "left": ["Shared_Dep>=1"],
+                "right": ["shared-dep"],
+                "shared-dep": [],
+            },
+            [
+                ("Example_Root", "left"),
+                ("Example_Root", "right"),
+                ("Example_Root", "left", "Shared_Dep"),
+            ],
+            id="diamond",
+        ),
+    ],
+)
+def test_dependency_paths_visit_each_normalized_name_once(
+    monkeypatch: pytest.MonkeyPatch,
+    requirements: dict[str, list[str]],
+    expected_paths: list[tuple[str, ...]],
+) -> None:
+    metadata = Message()
+    metadata["License-Expression"] = "MIT"
+    lookups = 0
+
+    def fake_distribution(name: str) -> SimpleNamespace:
+        nonlocal lookups
+        lookups += 1
+        # Fail fast if a broken cycle guard keeps traversing these tiny graphs.
+        assert lookups <= 20, f"Dependency traversal did not terminate: {requirements}"
+        return SimpleNamespace(
+            metadata=metadata,
+            requires=requirements[canonicalize_name(name)],
+            version="1.0",
+        )
+
+    monkeypatch.setattr("license_gate.distribution", fake_distribution)
+
+    assert _collect_dependency_paths("Example_Root") == [
+        DependencyPath(path, "MIT", "1.0") for path in expected_paths
+    ]
 
 
 def test_classifier_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
