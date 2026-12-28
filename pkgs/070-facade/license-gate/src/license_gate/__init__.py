@@ -229,7 +229,7 @@ class LicenseAggregateItem(pytest.Item):
         disallow: set[str] = self.config.stash.get(_DISALLOW_KEY, set())
         accepted: set[str] = self.config.stash.get(_ACCEPT_DEPS_KEY, set())
         failures = []
-        for dep, info in self.licenses.items():
+        for dep, info in sorted(self.licenses.items()):
             canon = canonicalize_name(dep)
             if canon in accepted:
                 continue
