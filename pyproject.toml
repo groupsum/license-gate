@@ -40,6 +40,10 @@ test = ["pytest>=8"]
 lint = ["ruff", "ty"]
 dev = [{ include-group = "governance" }, { include-group = "test" }, { include-group = "lint" }]
 
+[tool.pytest.ini_options]
+# The workspace root is virtual. Audit the installed distribution.
+addopts = ["--pylicense-package=license-gate"]
+
 [tool.ruff.lint]
 extend-select = ["ANN"]
 
