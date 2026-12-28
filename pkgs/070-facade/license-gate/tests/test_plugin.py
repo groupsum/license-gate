@@ -168,6 +168,73 @@ def test_allow_disallow_lists(pytester: pytest.Pytester, monkeypatch: pytest.Mon
     result.assert_outcomes(failed=1)
 
 
+@pytest.mark.parametrize("mode", ["parameterized", "aggregate"])
+@pytest.mark.parametrize(
+    ("license", "policy_option", "expected"),
+    [
+        (
+            "UNKNOWN",
+            None,
+            (
+                "has no recognized license metadata; inspect its installed distribution "
+                "metadata and license files"
+            ),
+        ),
+        (
+            "MIT",
+            "--pylicense-disallow-list=MIT",
+            "uses forbidden license MIT; it is listed in --pylicense-disallow-list",
+        ),
+        (
+            "GPL-3.0-only",
+            "--pylicense-disallow-list=GPL-3.0-only",
+            "uses forbidden license GPL-3.0-only; it is listed in --pylicense-disallow-list",
+        ),
+        (
+            "Custom",
+            None,
+            (
+                "reports unrecognized license metadata 'Custom'; verify the distribution "
+                "metadata and license files"
+            ),
+        ),
+        (
+            "MIT",
+            "--pylicense-allow-list=BSD-3-Clause",
+            "uses license MIT, which is not included in --pylicense-allow-list",
+        ),
+    ],
+)
+def test_license_failures_explain_policy_and_next_steps(
+    pytester: pytest.Pytester,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+    license: str,
+    policy_option: str | None,
+    expected: str,
+) -> None:
+    monkeypatch.setattr(
+        "license_gate._collect_dependency_paths",
+        lambda pkg: [DependencyPath(("dummy", "dep"), license, "1.0")],
+    )
+    args = [
+        "-p",
+        "license_gate",
+        "--pylicense-package=dummy",
+        f"--pylicense-mode={mode}",
+    ]
+    if policy_option:
+        args.append(policy_option)
+
+    result = pytester.runpytest(*args)
+
+    result.assert_outcomes(failed=1)
+    output = " ".join(result.stdout.str().split())
+    assert "dep==1.0" in output
+    assert expected in output
+    assert "README.md#error-handling" in output
+
+
 def test_non_standard_license_and_accept_dependency(pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         "license_gate._collect_dependency_paths",
