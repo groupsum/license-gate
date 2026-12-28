@@ -1,5 +1,6 @@
 from email.message import Message
-from importlib.metadata import Distribution, PackageNotFoundError
+from importlib.metadata import Distribution, PackageNotFoundError, PathDistribution
+from pathlib import Path
 from typing import cast
 
 import pytest
@@ -119,6 +120,67 @@ def test_pep639_license_expression() -> None:
             self.metadata["License-Expression"] = "BSD-2-Clause"
 
     assert _license_from_dist(cast(Distribution, DummyDist())) == "BSD-2-Clause"
+
+
+def _distribution_with_files(root: Path, *filenames: str) -> Distribution:
+    metadata_dir = root / "example-1.0.dist-info"
+    metadata_dir.mkdir()
+    (metadata_dir / "METADATA").write_text(
+        "Metadata-Version: 2.4\nName: example\nVersion: 1.0\n",
+        encoding="utf-8",
+    )
+    (metadata_dir / "RECORD").write_text(
+        "".join(f"{filename},,\n" for filename in filenames), encoding="utf-8"
+    )
+    return PathDistribution(metadata_dir)
+
+
+@pytest.mark.parametrize(
+    ("filename", "license_name"),
+    [("LICENSE", "MIT License"), ("COPYING", "Apache License")],
+)
+def test_bundled_license_file_fallback(
+    tmp_path: Path, filename: str, license_name: str
+) -> None:
+    (tmp_path / filename).write_text(
+        f"{license_name}\nExample notice\n", encoding="utf-8"
+    )
+    dist = _distribution_with_files(tmp_path, filename)
+
+    assert _license_from_dist(dist) == license_name
+
+
+@pytest.mark.parametrize(
+    "contents",
+    [
+        pytest.param(None, id="unreadable-directory"),
+        pytest.param(b"\xff", id="invalid-utf8"),
+    ],
+)
+def test_bundled_license_fallback_skips_unreadable_entries(
+    tmp_path: Path, contents: bytes | None
+) -> None:
+    unreadable = tmp_path / "LICENSE"
+    if contents is None:
+        unreadable.mkdir()
+    else:
+        unreadable.write_bytes(contents)
+    (tmp_path / "COPYING").write_text("MIT License\nExample notice\n", encoding="utf-8")
+    dist = _distribution_with_files(tmp_path, "LICENSE", "COPYING")
+
+    assert _license_from_dist(dist) == "MIT License"
+
+
+def test_bundled_license_fallback_reports_unknown_without_a_match(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "LICENSE").write_text(
+        "Unrecognized distribution notice\n", encoding="utf-8"
+    )
+    (tmp_path / "COPYING").write_bytes(b"\xff")
+    dist = _distribution_with_files(tmp_path, "LICENSE", "COPYING")
+
+    assert _license_from_dist(dist) == "UNKNOWN"
 
 
 def test_legacy_apache_two_metadata_preserves_license_policy(
