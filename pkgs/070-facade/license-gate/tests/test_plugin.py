@@ -90,6 +90,48 @@ def test_aggregate_mode(pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPat
     result.assert_outcomes(passed=1)
 
 
+@pytest.mark.parametrize("mode", ["parameterized", "aggregate"])
+@pytest.mark.parametrize("selection", ["pylicense", "not pylicense", None])
+def test_marker_selection(
+    pytester: pytest.Pytester,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+    selection: str | None,
+) -> None:
+    monkeypatch.setattr(
+        "license_gate._collect_dependency_paths",
+        lambda pkg: [
+            DependencyPath(("dummy", "allowed"), "MIT", "1.0"),
+            DependencyPath(("dummy", "forbidden"), "GPL-3.0-only", "2.0"),
+        ],
+    )
+    pytester.makepyfile("def test_ordinary(): pass")
+    args = [
+        "-p",
+        "license_gate",
+        "--pylicense-package=dummy",
+        f"--pylicense-mode={mode}",
+        "--pylicense-disallow-list=GPL-3.0-only",
+    ]
+    if selection:
+        args.extend(["-m", selection])
+    result = pytester.runpytest(*args)
+
+    # Parameterized mode has two independent audit items; aggregate has one.
+    audit_count = 2 if mode == "parameterized" else 1
+    if selection == "not pylicense":
+        assert result.ret == pytest.ExitCode.OK
+        result.assert_outcomes(passed=1, deselected=audit_count)
+    elif selection == "pylicense":
+        assert result.ret == pytest.ExitCode.TESTS_FAILED
+        result.assert_outcomes(passed=audit_count - 1, failed=1, deselected=1)
+        result.stdout.fnmatch_lines(["*forbidden==2.0 uses forbidden license GPL-3.0-only*"])
+    else:
+        assert result.ret == pytest.ExitCode.TESTS_FAILED
+        result.assert_outcomes(passed=audit_count, failed=1)
+        result.stdout.fnmatch_lines(["*forbidden==2.0 uses forbidden license GPL-3.0-only*"])
+
+
 def test_classifier_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyDist:
         def __init__(self) -> None:

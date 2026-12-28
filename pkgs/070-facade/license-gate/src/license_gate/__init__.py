@@ -308,6 +308,8 @@ def pytest_configure(config: pytest.Config) -> None:
     accept_dependencies(config, accept_deps)
 
 
+# Add the audit items before pytest applies its marker selection.
+@pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(
     session: pytest.Session, config: pytest.Config, items: list[pytest.Item]
 ) -> None:
@@ -329,6 +331,7 @@ def pytest_collection_modifyitems(
                 version=dp.version,
                 license=dp.license,
             )
+            item.add_marker("pylicense")
             items.append(item)
     else:
         item = LicenseAggregateItem.from_parent(
@@ -336,6 +339,7 @@ def pytest_collection_modifyitems(
             name=f"{PLUGIN_NAME}:license-aggregate::{config.stash[_PKG_KEY]}",
             licenses=config.stash[_LICENSES_KEY],
         )
+        item.add_marker("pylicense")
         items.append(item)
 
 

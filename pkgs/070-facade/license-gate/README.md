@@ -145,6 +145,8 @@ uv run --group test pytest
 
 Aggregate mode adds one license audit result to the run. Use `--pylicense-mode=parameterized` for one case per dependency path. See the [configuration guide](https://github.com/groupsum/license-gate/blob/master/pkgs/070-facade/license-gate/src/license_gate/AGENTS.md) for isolated wheel checks.
 
+Use `pytest -m pylicense` to select license cases only, or `pytest -m "not pylicense"` to deselect them and run ordinary tests. Both forms work in either reporting mode. The target distribution must still be configured and installed.
+
 Each policy flag takes a comma-separated list. Use license values as reported by License Gate, and use distribution names for dependency exceptions.
 
 - `--pylicense-allow-list` requires each audited dependency's license to match a listed value.
