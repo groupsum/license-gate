@@ -255,6 +255,36 @@ def test_non_standard_license_and_accept_dependency(pytester: pytest.Pytester, m
     result.assert_outcomes(passed=1)
 
 
+@pytest.mark.parametrize("mode", ["parameterized", "aggregate"])
+@pytest.mark.parametrize("source", ["cli", "api"])
+def test_accepted_dependency_names_are_normalized(
+    pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch, mode: str, source: str
+) -> None:
+    paths = [
+        DependencyPath(("dummy", "my-package"), "Custom", "1.0"),
+        DependencyPath(("dummy", "other"), "Custom", "2.0"),
+    ]
+    monkeypatch.setattr("license_gate._collect_dependency_paths", lambda pkg: paths)
+    args = ["-p", "license_gate", "--pylicense-package=dummy", f"--pylicense-mode={mode}"]
+    if source == "cli":
+        args.append("--pylicense-accept-deps=My_Package")
+    else:
+        pytester.makeconftest(
+            """
+            from license_gate import accept_dependencies
+
+            def pytest_configure(config):
+                accept_dependencies(config, {"my.package"})
+            """
+        )
+
+    result = pytester.runpytest(*args)
+    result.assert_outcomes(passed=1 if mode == "parameterized" else 0, failed=1)
+    output = " ".join(result.stdout.str().split())
+    assert "other==2.0" in output
+    assert "my-package==1.0" not in output
+
+
 def test_generic_policy_rejects_unlisted_dependency(pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         "license_gate._collect_dependency_paths",
