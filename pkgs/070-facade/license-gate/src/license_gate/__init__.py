@@ -164,6 +164,11 @@ def _collect_dependency_paths(pkg: str) -> list[DependencyPath]:
         try:
             dist = distribution(name)
         except PackageNotFoundError:
+            if len(path) == 1:
+                raise pytest.UsageError(
+                    f"Distribution {name!r} is not installed; check "
+                    "--pylicense-package."
+                ) from None
             continue
         lic = _license_from_dist(dist)
         ver = dist.version
@@ -253,7 +258,7 @@ class LicenseAggregateItem(pytest.Item):
         disallow: set[str] = self.config.stash.get(_DISALLOW_KEY, set())
         accepted: set[str] = self.config.stash.get(_ACCEPT_DEPS_KEY, set())
         failures = []
-        for dep, info in self.licenses.items():
+        for dep, info in sorted(self.licenses.items()):
             canon = canonicalize_name(dep)
             if canon in accepted:
                 continue
@@ -274,6 +279,8 @@ class LicenseAggregateItem(pytest.Item):
 
 def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line("markers", "pylicense: dependency license checks")
+    if config.getoption("help", default=False):
+        return
     pkg = _default_package(config)
     config.stash[_PKG_KEY] = pkg
     paths = _collect_dependency_paths(pkg)
