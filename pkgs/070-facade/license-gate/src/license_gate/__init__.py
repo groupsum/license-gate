@@ -26,6 +26,11 @@ _KNOWN_SAFE_UNKNOWN_DEPS = {
     "click",  # BSD-3-Clause (bundled LICENSE.txt)
 }
 
+_LICENSE_POLICY_DOC = (
+    "https://github.com/groupsum/license-gate/blob/master/"
+    "pkgs/070-facade/license-gate/README.md#error-handling"
+)
+
 def pytest_addoption(parser: pytest.Parser) -> None:
     """Register command-line options for license scanning."""
     group = parser.getgroup("pylicense")
@@ -88,6 +93,41 @@ def _default_package(config: pytest.Config) -> str:
 class PackageLicense:
     license: str
     version: str
+
+
+def _license_failure(
+    dep: str,
+    version: str,
+    license: str,
+    allow: set[str],
+    disallow: set[str],
+) -> str | None:
+    target = f"{dep}=={version}"
+    if license == "UNKNOWN":
+        return (
+            f"{target} has no recognized license metadata; inspect its installed "
+            "distribution metadata and license files before deciding whether it "
+            f"meets your policy. See {_LICENSE_POLICY_DOC}."
+        )
+    if not _standard_license(license):
+        return (
+            f"{target} reports unrecognized license metadata {license!r}; verify "
+            "the distribution metadata and license files before deciding whether "
+            f"it meets your policy. See {_LICENSE_POLICY_DOC}."
+        )
+    if disallow and license in disallow:
+        return (
+            f"{target} uses forbidden license {license}; it is listed in "
+            "--pylicense-disallow-list. See "
+            f"{_LICENSE_POLICY_DOC}."
+        )
+    if allow and license not in allow:
+        return (
+            f"{target} uses license {license}, which is not included in "
+            "--pylicense-allow-list. See "
+            f"{_LICENSE_POLICY_DOC}."
+        )
+    return None
 
 
 @dataclass
@@ -178,31 +218,15 @@ class LicenseItem(pytest.Item):
         disallow: set[str] = self.config.stash.get(_DISALLOW_KEY, set())
         accepted: set[str] = self.config.stash.get(_ACCEPT_DEPS_KEY, set())
         dep_canon = canonicalize_name(self.dep)
-        lic = self.license
         if dep_canon in accepted:
             return
-        if lic == "UNKNOWN":
-            if dep_canon in _KNOWN_SAFE_UNKNOWN_DEPS:
-                return
-            pytest.fail(
-                f"{self.dep}=={self.version} has unknown license",
-                pytrace=False,
-            )
-        if not _standard_license(lic):
-            pytest.fail(
-                f"{self.dep}=={self.version} uses non-standard license {lic}",
-                pytrace=False,
-            )
-        if disallow and lic in disallow:
-            pytest.fail(
-                f"{self.dep}=={self.version} uses forbidden license {lic}",
-                pytrace=False,
-            )
-        if allow and lic not in allow:
-            pytest.fail(
-                f"{self.dep}=={self.version} has disallowed license {lic}",
-                pytrace=False,
-            )
+        if self.license == "UNKNOWN" and dep_canon in _KNOWN_SAFE_UNKNOWN_DEPS:
+            return
+        failure = _license_failure(
+            self.dep, self.version, self.license, allow, disallow
+        )
+        if failure:
+            pytest.fail(failure, pytrace=False)
 
     def reportinfo(self) -> tuple[Path, None, str]:
         return (
@@ -233,19 +257,13 @@ class LicenseAggregateItem(pytest.Item):
             canon = canonicalize_name(dep)
             if canon in accepted:
                 continue
-            lic = info.license
-            ver = info.version
-            if lic == "UNKNOWN":
-                if canon not in _KNOWN_SAFE_UNKNOWN_DEPS:
-                    failures.append(f"{dep}=={ver} has unknown license")
-            elif not _standard_license(lic):
-                failures.append(
-                    f"{dep}=={ver} uses non-standard license {lic}"
-                )
-            elif disallow and lic in disallow:
-                failures.append(f"{dep}=={ver} uses forbidden license {lic}")
-            elif allow and lic not in allow:
-                failures.append(f"{dep}=={ver} has disallowed license {lic}")
+            if info.license == "UNKNOWN" and canon in _KNOWN_SAFE_UNKNOWN_DEPS:
+                continue
+            failure = _license_failure(
+                dep, info.version, info.license, allow, disallow
+            )
+            if failure:
+                failures.append(failure)
         if failures:
             pytest.fail("\n".join(failures))
 

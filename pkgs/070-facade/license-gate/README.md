@@ -153,7 +153,15 @@ Each policy flag takes a comma-separated list. Use license values as reported by
 
 ### Error Handling
 
-Inspect the dependency and version in the failed pytest case. Review its metadata before adding an exception.
+The failure message distinguishes a license forbidden by `--pylicense-disallow-list` from a license missing from `--pylicense-allow-list`. It also links here when metadata is unknown or unrecognized. Those cases require review; the plugin does not infer a license or change the policy for you.
+
+To inspect metadata for an installed distribution, replace `some-package` with the dependency name from the failed case and run this in the same environment as pytest:
+
+```bash
+python -c "from importlib.metadata import distribution; d=distribution('some-package'); print('License-Expression:', d.metadata.get('License-Expression')); print('License:', d.metadata.get('License')); print('Classifiers:', d.metadata.get_all('Classifier')); print('License files:', [str(p) for p in (d.files or []) if 'license' in str(p).lower()])"
+```
+
+Metadata can be incomplete or use a non-standard expression. Review the reported fields and the distribution's license files before changing `--pylicense-allow-list` or `--pylicense-disallow-list`. Do not add a dependency exception until your project has reviewed and recorded the reason.
 
 ### Best Practices
 
